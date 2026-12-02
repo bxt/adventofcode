@@ -28,3 +28,46 @@ assert.strictEqual(distance("vbgyor"), 30);
 assert.strictEqual(distance("vvvvvv"), 35);
 
 console.log(distance(inputLetters));
+
+function maxDistance(letters: string): number {
+  const counts = new Map();
+
+  for (const letter of letters) {
+    const index = pattern.indexOf(letter);
+    if (index === -1) continue;
+    const old = counts.get(index) ?? 0;
+    counts.set(index, old + 1);
+  }
+
+  let currentIndex = 0;
+  let distance = 0;
+
+  while (counts.size > 0) {
+    let bestIndex = -1;
+    let bestDistance = -1;
+
+    for (const newIndex of counts.keys()) {
+      const diff = newIndex - currentIndex;
+      const indexDistance = diff <= 0 ? diff + pattern.length : diff;
+      if (indexDistance > bestDistance) {
+        bestIndex = newIndex;
+        bestDistance = indexDistance;
+      }
+    }
+
+    distance += bestDistance;
+    currentIndex = bestIndex;
+
+    distance += pattern.length * (counts.get(bestIndex) - 1);
+    counts.delete(bestIndex);
+  }
+
+  return distance;
+}
+
+assert.strictEqual(maxDistance("rybryb"), 32);
+assert.strictEqual(maxDistance("vrvbvg"), 33);
+assert.strictEqual(maxDistance("groovyyoyo"), 55);
+assert.strictEqual(maxDistance("roygbvroygbvroygbv"), 103);
+
+console.log(maxDistance(inputLetters));
