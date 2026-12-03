@@ -16,7 +16,7 @@ function solve(pattern: string) {
   for (let y1 = 0; y1 < sets.length; y1++) {
     for (const x1 of sets[y1]) {
       for (let y2 = y1; y2 < sets.length; y2++) {
-        for (const x2 of sets[y1]) {
+        for (const x2 of sets[y2]) {
           if (x2 <= x1) continue;
           const xDiff = x2 - x1;
           const yDiff = y2 - y1;
@@ -34,5 +34,11 @@ function solve(pattern: string) {
 
   return { squaresStraight, squaresSkewed };
 }
+
+const oneEach = { squaresStraight: 1, squaresSkewed: 1 };
+const onlySkewed = { squaresStraight: 0, squaresSkewed: 1 };
+assert.deepStrictEqual(solve("#...#\n.....\n.....\n.....\n#...#"), oneEach);
+assert.deepStrictEqual(solve(".#...\n....#\n.....\n#....\n...#."), onlySkewed);
+assert.deepStrictEqual(solve("..#..\n.....\n#...#\n.....\n..#.."), onlySkewed);
 
 console.log(solve(input));
