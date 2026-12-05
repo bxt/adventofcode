@@ -52,8 +52,13 @@ const append =
 assert.strictEqual(append("3")(""), "3");
 assert.strictEqual(append("3")("3"), "33");
 
-function solve(buttonsString: string): number {
-  const reachable = new Set();
+const resultFromSet = (set: Set<string>): number =>
+  set
+    .values()
+    .map((v) => (v ? parseInt(v, 10) : 0))
+    .reduce((a, b) => a + b, 0);
+
+function solve(buttonsString: string): [number, number] {
   const buttonLabels = [
     ...buttonsString.matchAll(/\[(.*?)\]/g).map(([_, m]) => m),
   ];
@@ -80,21 +85,35 @@ function solve(buttonsString: string): number {
     throw new Error(`Invalid button: "${label}"`);
   });
 
+  const reachableIn3 = new Set<string>();
   for (const button1 of buttonFunctions) {
     for (const button2 of buttonFunctions) {
       for (const button3 of buttonFunctions) {
         const result = button3(button2(button1("")));
-        reachable.add(result);
+        reachableIn3.add(result);
       }
     }
   }
 
-  return reachable
-    .values()
-    .map((v) => (v ? parseInt(v, 10) : 0))
-    .reduce((a, b) => a + b, 0);
+  const stack = [""];
+  const reachableAtMost4 = new Set<string>(stack);
+  let start: string | undefined;
+  while ((start = stack.pop()) !== undefined) {
+    for (const button of buttonFunctions) {
+      const result = button(start);
+      if (result.length <= 4 && !reachableAtMost4.has(result)) {
+        reachableAtMost4.add(result);
+        stack.push(result);
+      }
+    }
+  }
+
+  return [resultFromSet(reachableIn3), resultFromSet(reachableAtMost4)];
 }
 
-assert.strictEqual(solve("[9] [*9] [/2] [1->9] [oct] [bksp]"), 4268);
+assert.deepStrictEqual(
+  solve("[9] [*9] [/2] [1->9] [oct] [bksp]"),
+  [4268, 35332647],
+);
 
 console.log(solve(input));
