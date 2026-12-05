@@ -32,17 +32,17 @@ function solve(barcode: string): number {
   return barcode.length;
 }
 
-assert.deepStrictEqual(solve("rgbrgbrgbr"), 3);
-assert.deepStrictEqual(solve("?rv"), 2);
-assert.deepStrictEqual(solve("o??v???y"), 5);
-assert.deepStrictEqual(solve("??bg?v??"), 4);
-assert.deepStrictEqual(solve("??b?????"), 1);
-assert.deepStrictEqual(solve("???"), 1);
+assert.strictEqual(solve("rgbrgbrgbr"), 3);
+assert.strictEqual(solve("?rv"), 2);
+assert.strictEqual(solve("o??v???y"), 5);
+assert.strictEqual(solve("??bg?v??"), 4);
+assert.strictEqual(solve("??b?????"), 1);
+assert.strictEqual(solve("???"), 1);
 
 console.log(lines.map((line) => solve(line)).reduce((acc, n) => acc + n, 0));
 
 const longExample =
   "rro???g?g?????r???????g???yy?v?o???vb?g???y??v?or????r?o????????r??v?r";
-assert.deepStrictEqual(solve(longExample), 16);
+assert.strictEqual(solve(longExample), 16);
 
 console.log(solve(lines.join("")));
