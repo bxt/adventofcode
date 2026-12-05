@@ -24,23 +24,22 @@ assert.strictEqual(subst("1", "8")("101"), "808");
 assert.strictEqual(subst("0", "8")(""), "8");
 assert.strictEqual(subst("3", "8")(""), "");
 
-const div = (by: string) => {
-  const byNumeric = parseInt(by, 10);
+const div = (byString: string) => {
+  const by = parseInt(byString, 10);
   return (display: string): string => {
-    const result = Math.floor(parseInt(display || "0", 10) / byNumeric).toFixed(
-      0,
-    );
+    const result = Math.floor(parseInt(display || "0", 10) / by).toFixed(0);
     if (result === "0") return "";
     return result;
   };
 };
 assert.strictEqual(div("7")("118"), "16");
 assert.strictEqual(div("7")("16"), "2");
+assert.strictEqual(div("7")(""), "");
 
-const times = (by: string) => {
-  const byNumeric = parseInt(by, 10);
+const times = (byString: string) => {
+  const by = parseInt(byString, 10);
   return (display: string): string =>
-    display && Math.floor(parseInt(display, 10) * byNumeric).toFixed(0);
+    display && Math.floor(parseInt(display, 10) * by).toFixed(0);
 };
 assert.strictEqual(times("11")(""), "");
 assert.strictEqual(times("11")("123"), "1353");
@@ -51,6 +50,7 @@ const append =
     display + a;
 assert.strictEqual(append("3")(""), "3");
 assert.strictEqual(append("3")("3"), "33");
+assert.strictEqual(append("4")("3"), "34");
 
 const resultFromSet = (set: Set<string>): number =>
   set
