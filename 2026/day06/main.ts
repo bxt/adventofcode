@@ -32,7 +32,13 @@ class Grid<T> {
   }
 }
 
-function solve(linksString: string): number {
+type Alignment = [Place, Place, Place];
+
+function solve(
+  linksString: string,
+  alignment: Alignment,
+  target: number,
+): [number, string] {
   const lines = linksString.trim().split("\n");
   const links = lines.flatMap((line) => {
     const match = line.match(/(\d+)-((\d+,)*\d+)/);
@@ -108,9 +114,97 @@ function solve(linksString: string): number {
 
   const middle = grid.at([center, center]);
 
-  return middle;
+  const [x1, y1] = grid.placeOf(1);
+  const [x2, y2] = grid.placeOf(2);
+  const [x3, y3] = grid.placeOf(3);
+
+  const [[ax1, ay1], [ax2, ay2], [ax3, ay3]] = alignment;
+
+  console.log({ x1, x2, x3, y1, y2, y3 });
+  console.log({ ax1, ax2, ax3, ay1, ay2, ay3 });
+
+  /**
+   * LGS:
+   * dx + fxx * x1 + fyx * y1 = ax1
+   * dx + fxx * x2 + fyx * y2 = ax2
+   * dx + fxx * x3 + fyx * y3 = ax3
+   * dy + fxy * x1 + fyy * y1 = ay1
+   * dy + fxy * x2 + fyy * y2 = ay2
+   * dy + fxy * x3 + fyy * y3 = ay3
+   *
+   * 1 x1 y1 | ax1
+   * 1 x2 y2 | ax2
+   * 1 x3 y3 | ax3
+   *
+   * 1 x1 y1 | ax1
+   * 0 x2-x1 y2-y1 | ax2-ax1
+   * 0 x3-x1 y3-y1 | ax3-ax1
+   *
+   * 1 x1 y1 | ax1
+   * 0 x2-x1 y2-y1 | ax2-ax1
+   * 0 1 (y3-y1)/(x3-x1) | (ax3-ax1)/(x3-x1)
+   *
+   * I   1 x1 y1 | ax1
+   * II  0 1 (y2-y1)/(x2-x1) | (ax2-ax1)/(x2-x1)
+   * III 0 1 (y3-y1)/(x3-x1) | (ax3-ax1)/(x3-x1)
+   *
+   * III 0 0 1 | ((ax3-ax1)/(x3-x1)-(ax2-ax1)/(x2-x1))/((y3-y1)/(x3-x1)-(y2-y1)/(x2-x1))
+   *
+   * fyx = ((ax3-ax1)/(x3-x1)-(ax2-ax1)/(x2-x1))/((y3-y1)/(x3-x1)-(y2-y1)/(x2-x1))
+   * fxx = (ax2-ax1)/(x2-x1) - (y2-y1)/(x2-x1) * fyx
+   * dx = ax1 - fxx * x1 - fyx * y1
+   *
+   *
+   * fyx = (ax3-ax1)/(x3-x1)-ax2-ax1-(x2-x1)*(ax3-ax1)/(x3-x1)/((y3-y1)/(x3-x1)-y2-y1-(x2-x1)*(y3-y1)/(x3-x1))
+   * fxx = ax2-ax1-(x2-x1)*(ax3-ax1)/(x3-x1)-(y2-y1-(x2-x1)*(y3-y1)/(x3-x1))*fyx
+   * dx = ax1-fxx/x1-fxy/y1
+   */
+
+  console.log((y3 - y1) / (x3 - x1) - (y2 - y1) / (x2 - x1));
+
+  const fyx =
+    ((ax3 - ax1) / (x3 - x1) - (ax2 - ax1) / (x2 - x1)) /
+    ((y3 - y1) / (x3 - x1) - (y2 - y1) / (x2 - x1));
+  const fxx = (ax2 - ax1) / (x2 - x1) - ((y2 - y1) / (x2 - x1)) * fyx;
+  const dx = ax1 - fxx * x1 - fyx * y1;
+
+  const fyy =
+    ((ay3 - ay1) / (x3 - x1) - (ay2 - ay1) / (x2 - x1)) /
+    ((y3 - y1) / (x3 - x1) - (y2 - y1) / (x2 - x1));
+  const fxy = (ay2 - ay1) / (x2 - x1) - ((y2 - y1) / (x2 - x1)) * fyy;
+  const dy = ay1 - fxy * x1 - fyy * y1;
+
+  console.log({ dx, fxx, fyx, dy, fxy, fyy });
+
+  const [xTarget, yTarget] = grid.placeOf(target);
+  console.log({ xTarget, yTarget });
+
+  const xTargetNew = dx + fxx * xTarget + fyx * yTarget;
+  const yTargetNew = dy + fxy * xTarget + fyy * yTarget;
+
+  // assert.strictEqual(dx + fxx * x1 + fyx * y1, 47);
+  // assert.strictEqual(dy + fxy * x1 + fyy * y1, 30);
+  // assert.strictEqual(dx + fxx * x2 + fyx * y2, 29);
+  // assert.strictEqual(dy + fxy * x2 + fyy * y2, 59);
+  // assert.strictEqual(dx + fxx * x3 + fyx * y3, 56);
+  // assert.strictEqual(dy + fxy * x3 + fyy * y3, 35);
+
+  return [middle, `${xTargetNew}-${yTargetNew}`];
 }
 
-assert.strictEqual(solve("7-8\n6-9,8\n1-4,6\n5-7,6,2\n9-2,4\n3-1\n8-3\n"), 6);
+const exampleInput = "7-8\n6-9,8\n1-4,6\n5-7,6,2\n9-2,4\n3-1\n8-3\n";
+const exampleAlignment: Alignment = [
+  [11, 20],
+  [10, 22],
+  [12, 20],
+];
 
-console.log(solve(input));
+assert.strictEqual(solve(exampleInput, exampleAlignment, 7)[0], 6);
+
+const inputAlignment: Alignment = [
+  [47, 30],
+  [29, 59],
+  [56, 35],
+];
+
+console.log(solve(input, inputAlignment, 2026));
