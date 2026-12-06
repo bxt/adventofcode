@@ -59,7 +59,6 @@ function solve(
 
   const topLeft = neighbours.entries().find(([, n]) => n.size === 2)?.[0];
   if (!topLeft) throw new Error("No corner found");
-  // console.log(topLeft);
 
   const grid = new Grid<number>();
 
@@ -73,8 +72,6 @@ function solve(
     point =
       frontier.values().find((n) => (neighbours.get(n) ?? fail()).size <= 3) ??
       fail(`No next candidate for ${point}`);
-
-    // console.log({ frontier, point });
   }
 
   const size = grid.placedCount;
@@ -84,7 +81,6 @@ function solve(
   }
 
   const center = Math.floor(size / 2);
-  // console.log({ center, size });
 
   out: for (let y = 0; ; y++) {
     for (let x = 0; x < size; x++) {
@@ -92,9 +88,7 @@ function solve(
       const frontier: Set<number> = (
         neighbours.get(point) ?? fail()
       ).difference(grid.elementsPlaced);
-      // console.log({ point, x, y, frontier });
       if (frontier.size === 0) {
-        // console.log(`Stopped at ${point} (${x},${y})`);
         break out;
       }
       if (frontier.size !== 1) {
@@ -107,11 +101,6 @@ function solve(
     }
   }
 
-  // console.log({ coordinates });
-  // for (const [coord, point] of coordinates) {
-  //   console.log(`${point} @ ${coord}`);
-  // }
-
   const middle = grid.at([center, center]);
 
   const [x1, y1] = grid.placeOf(1);
@@ -119,48 +108,6 @@ function solve(
   const [x3, y3] = grid.placeOf(3);
 
   const [[ax1, ay1], [ax2, ay2], [ax3, ay3]] = alignment;
-
-  console.log({ x1, x2, x3, y1, y2, y3 });
-  console.log({ ax1, ax2, ax3, ay1, ay2, ay3 });
-
-  /**
-   * LGS:
-   * dx + fxx * x1 + fyx * y1 = ax1
-   * dx + fxx * x2 + fyx * y2 = ax2
-   * dx + fxx * x3 + fyx * y3 = ax3
-   * dy + fxy * x1 + fyy * y1 = ay1
-   * dy + fxy * x2 + fyy * y2 = ay2
-   * dy + fxy * x3 + fyy * y3 = ay3
-   *
-   * 1 x1 y1 | ax1
-   * 1 x2 y2 | ax2
-   * 1 x3 y3 | ax3
-   *
-   * 1 x1 y1 | ax1
-   * 0 x2-x1 y2-y1 | ax2-ax1
-   * 0 x3-x1 y3-y1 | ax3-ax1
-   *
-   * 1 x1 y1 | ax1
-   * 0 x2-x1 y2-y1 | ax2-ax1
-   * 0 1 (y3-y1)/(x3-x1) | (ax3-ax1)/(x3-x1)
-   *
-   * I   1 x1 y1 | ax1
-   * II  0 1 (y2-y1)/(x2-x1) | (ax2-ax1)/(x2-x1)
-   * III 0 1 (y3-y1)/(x3-x1) | (ax3-ax1)/(x3-x1)
-   *
-   * III 0 0 1 | ((ax3-ax1)/(x3-x1)-(ax2-ax1)/(x2-x1))/((y3-y1)/(x3-x1)-(y2-y1)/(x2-x1))
-   *
-   * fyx = ((ax3-ax1)/(x3-x1)-(ax2-ax1)/(x2-x1))/((y3-y1)/(x3-x1)-(y2-y1)/(x2-x1))
-   * fxx = (ax2-ax1)/(x2-x1) - (y2-y1)/(x2-x1) * fyx
-   * dx = ax1 - fxx * x1 - fyx * y1
-   *
-   *
-   * fyx = (ax3-ax1)/(x3-x1)-ax2-ax1-(x2-x1)*(ax3-ax1)/(x3-x1)/((y3-y1)/(x3-x1)-y2-y1-(x2-x1)*(y3-y1)/(x3-x1))
-   * fxx = ax2-ax1-(x2-x1)*(ax3-ax1)/(x3-x1)-(y2-y1-(x2-x1)*(y3-y1)/(x3-x1))*fyx
-   * dx = ax1-fxx/x1-fxy/y1
-   */
-
-  console.log((y1 - y2) / (x1 - x2) - (y3 - y2) / (x3 - x2));
 
   const fyx =
     ((ax1 - ax2) / (x1 - x2) - (ax3 - ax2) / (x3 - x2)) /
@@ -174,10 +121,7 @@ function solve(
   const fxy = (ay3 - ay2) / (x3 - x2) - ((y3 - y2) / (x3 - x2)) * fyy;
   const dy = ay2 - fxy * x2 - fyy * y2;
 
-  console.log({ dx, fxx, fyx, dy, fxy, fyy });
-
   const [xTarget, yTarget] = grid.placeOf(target);
-  console.log({ xTarget, yTarget });
 
   const xTargetNew = dx + fxx * xTarget + fyx * yTarget;
   const yTargetNew = dy + fxy * xTarget + fyy * yTarget;
