@@ -1,48 +1,46 @@
 import { readFile } from "node:fs/promises";
 import assert from "node:assert/strict";
 
+type Button = (display: number) => number;
+
 const input: string = (await readFile("input.txt", "utf8")).trim();
 
-const bksp = (display: number): number => Math.floor(display / 10);
+const bksp: Button = (display) => Math.floor(display / 10);
 assert.strictEqual(bksp(26), 2);
 assert.strictEqual(bksp(2), 0);
 assert.strictEqual(bksp(0), 0);
 
-const oct = (display: number): number => parseInt(display.toString(8), 10);
+const oct: Button = (display) => parseInt(display.toString(8), 10);
 assert.strictEqual(oct(123), 173);
 assert.strictEqual(oct(173), 255);
 assert.strictEqual(oct(0), 0);
 
-const subst =
-  (a: string, b: string) =>
-  (display: number): number =>
-    parseInt(display.toString().replaceAll(a, b), 10);
+const subst = (a: string, b: string): Button => {
+  return (display) => parseInt(display.toString().replaceAll(a, b), 10);
+};
 assert.strictEqual(subst("1", "8")(101), 808);
 assert.strictEqual(subst("0", "8")(0), 8);
 assert.strictEqual(subst("3", "8")(0), 0);
 
-const div = (byString: string) => {
-  const by = parseInt(byString, 10);
-  return (display: number): number => Math.floor(display / by);
+const div = (by: number): Button => {
+  return (display) => Math.floor(display / by);
 };
-assert.strictEqual(div("7")(118), 16);
-assert.strictEqual(div("7")(16), 2);
-assert.strictEqual(div("7")(0), 0);
+assert.strictEqual(div(7)(118), 16);
+assert.strictEqual(div(7)(16), 2);
+assert.strictEqual(div(7)(0), 0);
 
-const times = (byString: string) => {
-  const by = parseInt(byString, 10);
-  return (display: number): number => display * by;
+const times = (by: number): Button => {
+  return (display) => display * by;
 };
-assert.strictEqual(times("11")(0), 0);
-assert.strictEqual(times("11")(123), 1353);
+assert.strictEqual(times(11)(0), 0);
+assert.strictEqual(times(11)(123), 1353);
 
-const append =
-  (a: string) =>
-  (display: number): number =>
-    display * 10 + parseInt(a, 10);
-assert.strictEqual(append("3")(0), 3);
-assert.strictEqual(append("3")(3), 33);
-assert.strictEqual(append("4")(3), 34);
+const append = (a: number): Button => {
+  return (display) => display * 10 + a;
+};
+assert.strictEqual(append(3)(0), 3);
+assert.strictEqual(append(3)(3), 33);
+assert.strictEqual(append(4)(3), 34);
 
 const resultFromSet = (set: Set<number>): number =>
   set.values().reduce((a, b) => a + b, 0);
@@ -61,15 +59,15 @@ function solve(buttonsString: string): [number, number] {
     }
     {
       const slashMatch = label.match(/\/(\d+)/);
-      if (slashMatch) return div(slashMatch[1]);
+      if (slashMatch) return div(parseInt(slashMatch[1], 10));
     }
     {
       const asteriskMatch = label.match(/\*(\d+)/);
-      if (asteriskMatch) return times(asteriskMatch[1]);
+      if (asteriskMatch) return times(parseInt(asteriskMatch[1], 10));
     }
     {
       const numberMatch = label.match(/(\d+)/);
-      if (numberMatch) return append(numberMatch[1]);
+      if (numberMatch) return append(parseInt(numberMatch[1], 10));
     }
     throw new Error(`Invalid button: "${label}"`);
   });
