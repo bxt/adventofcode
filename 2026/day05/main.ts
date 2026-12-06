@@ -3,60 +3,49 @@ import assert from "node:assert/strict";
 
 const input: string = (await readFile("input.txt", "utf8")).trim();
 
-const bksp = (display: string): string => display.slice(0, -1);
-assert.strictEqual(bksp("26"), "2");
-assert.strictEqual(bksp("2"), "");
-assert.strictEqual(bksp(""), "");
+const bksp = (display: number): number => Math.floor(display / 10);
+assert.strictEqual(bksp(26), 2);
+assert.strictEqual(bksp(2), 0);
+assert.strictEqual(bksp(0), 0);
 
-const oct = (display: string): string =>
-  display && parseInt(display).toString(8);
-assert.strictEqual(oct("123"), "173");
-assert.strictEqual(oct("173"), "255");
-assert.strictEqual(oct(""), "");
+const oct = (display: number): number => parseInt(display.toString(8), 10);
+assert.strictEqual(oct(123), 173);
+assert.strictEqual(oct(173), 255);
+assert.strictEqual(oct(0), 0);
 
 const subst =
   (a: string, b: string) =>
-  (display: string): string => {
-    if (!display && a === "0") return b;
-    return display.replaceAll(a, b);
-  };
-assert.strictEqual(subst("1", "8")("101"), "808");
-assert.strictEqual(subst("0", "8")(""), "8");
-assert.strictEqual(subst("3", "8")(""), "");
+  (display: number): number =>
+    parseInt(display.toString().replaceAll(a, b), 10);
+assert.strictEqual(subst("1", "8")(101), 808);
+assert.strictEqual(subst("0", "8")(0), 8);
+assert.strictEqual(subst("3", "8")(0), 0);
 
 const div = (byString: string) => {
   const by = parseInt(byString, 10);
-  return (display: string): string => {
-    const result = Math.floor(parseInt(display || "0", 10) / by).toFixed(0);
-    if (result === "0") return "";
-    return result;
-  };
+  return (display: number): number => Math.floor(display / by);
 };
-assert.strictEqual(div("7")("118"), "16");
-assert.strictEqual(div("7")("16"), "2");
-assert.strictEqual(div("7")(""), "");
+assert.strictEqual(div("7")(118), 16);
+assert.strictEqual(div("7")(16), 2);
+assert.strictEqual(div("7")(0), 0);
 
 const times = (byString: string) => {
   const by = parseInt(byString, 10);
-  return (display: string): string =>
-    display && Math.floor(parseInt(display, 10) * by).toFixed(0);
+  return (display: number): number => display * by;
 };
-assert.strictEqual(times("11")(""), "");
-assert.strictEqual(times("11")("123"), "1353");
+assert.strictEqual(times("11")(0), 0);
+assert.strictEqual(times("11")(123), 1353);
 
 const append =
   (a: string) =>
-  (display: string): string =>
-    display + a;
-assert.strictEqual(append("3")(""), "3");
-assert.strictEqual(append("3")("3"), "33");
-assert.strictEqual(append("4")("3"), "34");
+  (display: number): number =>
+    display * 10 + parseInt(a, 10);
+assert.strictEqual(append("3")(0), 3);
+assert.strictEqual(append("3")(3), 33);
+assert.strictEqual(append("4")(3), 34);
 
-const resultFromSet = (set: Set<string>): number =>
-  set
-    .values()
-    .map((v) => (v ? parseInt(v, 10) : 0))
-    .reduce((a, b) => a + b, 0);
+const resultFromSet = (set: Set<number>): number =>
+  set.values().reduce((a, b) => a + b, 0);
 
 function solve(buttonsString: string): [number, number] {
   const buttonLabels = [
@@ -85,23 +74,23 @@ function solve(buttonsString: string): [number, number] {
     throw new Error(`Invalid button: "${label}"`);
   });
 
-  const reachableIn3 = new Set<string>();
+  const reachableIn3 = new Set<number>();
   for (const button1 of buttonFunctions) {
     for (const button2 of buttonFunctions) {
       for (const button3 of buttonFunctions) {
-        const result = button3(button2(button1("")));
+        const result = button3(button2(button1(0)));
         reachableIn3.add(result);
       }
     }
   }
 
-  const stack = [""];
-  const reachableAtMost4 = new Set<string>(stack);
-  let start: string | undefined;
+  const stack = [0];
+  const reachableAtMost4 = new Set<number>(stack);
+  let start: number | undefined;
   while ((start = stack.pop()) !== undefined) {
     for (const button of buttonFunctions) {
       const result = button(start);
-      if (result.length <= 4 && !reachableAtMost4.has(result)) {
+      if (result <= 9999 && !reachableAtMost4.has(result)) {
         reachableAtMost4.add(result);
         stack.push(result);
       }
