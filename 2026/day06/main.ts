@@ -51,14 +51,14 @@ function solve(
     return lineLinks;
   });
 
-  const neighbours = new Map<number, Set<number>>();
+  const neighbors = new Map<number, Set<number>>();
   for (const [source, target] of links) {
-    neighbours.getOrInsert(source, new Set()).add(target);
-    neighbours.getOrInsert(target, new Set()).add(source);
+    neighbors.getOrInsert(source, new Set()).add(target);
+    neighbors.getOrInsert(target, new Set()).add(source);
   }
-  const getNeighbours = (point: number) => neighbours.get(point) ?? fail();
+  const getNeighbors = (point: number) => neighbors.get(point) ?? fail();
 
-  const topLeft = neighbours.entries().find(([, n]) => n.size === 2)?.[0];
+  const topLeft = neighbors.entries().find(([, n]) => n.size === 2)?.[0];
   if (!topLeft) throw new Error("No corner found");
 
   const grid = new Grid<number>();
@@ -66,10 +66,10 @@ function solve(
   let point = topLeft;
   for (let x = 0; ; x++) {
     grid.set(point, [x, 0]);
-    if (point !== topLeft && getNeighbours(point).size == 2) break;
-    const frontier = getNeighbours(point).difference(grid.elementsPlaced);
+    if (point !== topLeft && getNeighbors(point).size == 2) break;
+    const frontier = getNeighbors(point).difference(grid.elementsPlaced);
     point =
-      frontier.values().find((n) => getNeighbours(n).size <= 3) ??
+      frontier.values().find((n) => getNeighbors(n).size <= 3) ??
       fail(`No next candidate for ${point}`);
   }
 
@@ -84,7 +84,7 @@ function solve(
   out: for (let y = 0; ; y++) {
     for (let x = 0; x < size; x++) {
       const point = grid.at([x, y]);
-      const frontier = getNeighbours(point).difference(grid.elementsPlaced);
+      const frontier = getNeighbors(point).difference(grid.elementsPlaced);
       if (frontier.size === 0) {
         break out;
       }
