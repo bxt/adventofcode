@@ -160,19 +160,19 @@ function solve(
    * dx = ax1-fxx/x1-fxy/y1
    */
 
-  console.log((y3 - y1) / (x3 - x1) - (y2 - y1) / (x2 - x1));
+  console.log((y1 - y2) / (x1 - x2) - (y3 - y2) / (x3 - x2));
 
   const fyx =
-    ((ax3 - ax1) / (x3 - x1) - (ax2 - ax1) / (x2 - x1)) /
-    ((y3 - y1) / (x3 - x1) - (y2 - y1) / (x2 - x1));
-  const fxx = (ax2 - ax1) / (x2 - x1) - ((y2 - y1) / (x2 - x1)) * fyx;
-  const dx = ax1 - fxx * x1 - fyx * y1;
+    ((ax1 - ax2) / (x1 - x2) - (ax3 - ax2) / (x3 - x2)) /
+    ((y1 - y2) / (x1 - x2) - (y3 - y2) / (x3 - x2));
+  const fxx = (ax3 - ax2) / (x3 - x2) - ((y3 - y2) / (x3 - x2)) * fyx;
+  const dx = ax2 - fxx * x2 - fyx * y2;
 
   const fyy =
-    ((ay3 - ay1) / (x3 - x1) - (ay2 - ay1) / (x2 - x1)) /
-    ((y3 - y1) / (x3 - x1) - (y2 - y1) / (x2 - x1));
-  const fxy = (ay2 - ay1) / (x2 - x1) - ((y2 - y1) / (x2 - x1)) * fyy;
-  const dy = ay1 - fxy * x1 - fyy * y1;
+    ((ay1 - ay2) / (x1 - x2) - (ay3 - ay2) / (x3 - x2)) /
+    ((y1 - y2) / (x1 - x2) - (y3 - y2) / (x3 - x2));
+  const fxy = (ay3 - ay2) / (x3 - x2) - ((y3 - y2) / (x3 - x2)) * fyy;
+  const dy = ay2 - fxy * x2 - fyy * y2;
 
   console.log({ dx, fxx, fyx, dy, fxy, fyy });
 
@@ -182,14 +182,14 @@ function solve(
   const xTargetNew = dx + fxx * xTarget + fyx * yTarget;
   const yTargetNew = dy + fxy * xTarget + fyy * yTarget;
 
-  // assert.strictEqual(dx + fxx * x1 + fyx * y1, 47);
-  // assert.strictEqual(dy + fxy * x1 + fyy * y1, 30);
-  // assert.strictEqual(dx + fxx * x2 + fyx * y2, 29);
-  // assert.strictEqual(dy + fxy * x2 + fyy * y2, 59);
-  // assert.strictEqual(dx + fxx * x3 + fyx * y3, 56);
-  // assert.strictEqual(dy + fxy * x3 + fyy * y3, 35);
+  assert.strictEqual(dx + fxx * x1 + fyx * y1, ax1);
+  assert.strictEqual(dy + fxy * x1 + fyy * y1, ay1);
+  assert.strictEqual(dx + fxx * x2 + fyx * y2, ax2);
+  assert.strictEqual(dy + fxy * x2 + fyy * y2, ay2);
+  assert.strictEqual(dx + fxx * x3 + fyx * y3, ax3);
+  assert.strictEqual(dy + fxy * x3 + fyy * y3, ay3);
 
-  return [middle, `${xTargetNew}-${yTargetNew}`];
+  return [middle, `${xTargetNew},${yTargetNew}`];
 }
 
 const exampleInput = "7-8\n6-9,8\n1-4,6\n5-7,6,2\n9-2,4\n3-1\n8-3\n";
@@ -199,7 +199,7 @@ const exampleAlignment: Alignment = [
   [12, 20],
 ];
 
-assert.strictEqual(solve(exampleInput, exampleAlignment, 7)[0], 6);
+assert.deepStrictEqual(solve(exampleInput, exampleAlignment, 7), [6, "12,22"]);
 
 const inputAlignment: Alignment = [
   [47, 30],
