@@ -7,6 +7,31 @@ function fail(message?: string): never {
 
 const input: string = (await readFile("input.txt", "utf8")).trim();
 
+type Place = [number, number];
+
+class Grid<T> {
+  elementsPlaced: Map<T, Place> = new Map();
+  placeToElement: Map<string, T> = new Map();
+
+  set(t: T, [x, y]: Place) {
+    this.elementsPlaced.set(t, [x, y]);
+    this.placeToElement.set(`${x},${y}`, t);
+  }
+
+  placeOf(t: T): Place {
+    return this.elementsPlaced.get(t) ?? fail(`element ${t} not found`);
+  }
+
+  at([x, y]: Place): T {
+    const element = this.placeToElement.get(`${x},${y}`);
+    return element ?? fail(`element at ${x},${y} not found`);
+  }
+
+  get placedCount(): number {
+    return this.elementsPlaced.size;
+  }
+}
+
 function solve(linksString: string): number {
   const lines = linksString.trim().split("\n");
   const links = lines.flatMap((line) => {
@@ -30,16 +55,14 @@ function solve(linksString: string): number {
   if (!topLeft) throw new Error("No corner found");
   // console.log(topLeft);
 
-  const placed = new Set<number>();
-  const coordinates = new Map<string, number>();
+  const grid = new Grid<number>();
 
   let point = topLeft;
   for (let x = 0; ; x++) {
-    placed.add(point);
-    coordinates.set(`${x}-0`, point);
+    grid.set(point, [x, 0]);
     if (point !== topLeft && (neighbours.get(point) ?? fail()).size == 2) break;
     const frontier: Set<number> = (neighbours.get(point) ?? fail()).difference(
-      placed,
+      grid.elementsPlaced,
     );
     point =
       frontier.values().find((n) => (neighbours.get(n) ?? fail()).size <= 3) ??
@@ -48,7 +71,7 @@ function solve(linksString: string): number {
     // console.log({ frontier, point });
   }
 
-  const size = placed.size;
+  const size = grid.placedCount;
 
   if (size % 2 !== 1) {
     throw new Error(`No middle in grid of size ${size}`);
@@ -59,10 +82,10 @@ function solve(linksString: string): number {
 
   out: for (let y = 0; ; y++) {
     for (let x = 0; x < size; x++) {
-      const point = coordinates.get(`${x}-${y}`) ?? fail();
+      const point = grid.at([x, y]);
       const frontier: Set<number> = (
         neighbours.get(point) ?? fail()
-      ).difference(placed);
+      ).difference(grid.elementsPlaced);
       // console.log({ point, x, y, frontier });
       if (frontier.size === 0) {
         // console.log(`Stopped at ${point} (${x},${y})`);
@@ -74,8 +97,7 @@ function solve(linksString: string): number {
         );
       }
       const downOne = frontier.values().next().value ?? fail();
-      placed.add(downOne);
-      coordinates.set(`${x}-${y + 1}`, downOne);
+      grid.set(downOne, [x, y + 1]);
     }
   }
 
@@ -84,7 +106,7 @@ function solve(linksString: string): number {
   //   console.log(`${point} @ ${coord}`);
   // }
 
-  const middle = coordinates.get(`${center}-${center}`) ?? fail("middle?");
+  const middle = grid.at([center, center]);
 
   return middle;
 }
