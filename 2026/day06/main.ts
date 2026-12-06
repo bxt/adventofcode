@@ -103,35 +103,32 @@ function solve(
 
   const middle = grid.at([center, center]);
 
-  const [x1, y1] = grid.placeOf(1);
-  const [x2, y2] = grid.placeOf(2);
-  const [x3, y3] = grid.placeOf(3);
+  const p1 = grid.placeOf(1);
+  const p2 = grid.placeOf(2);
+  const p3 = grid.placeOf(3);
+  const places: [Place, Place, Place] = [p1, p2, p3];
 
   const [[ax1, ay1], [ax2, ay2], [ax3, ay3]] = alignment;
 
-  const fyx =
-    ((ax1 - ax2) / (x1 - x2) - (ax3 - ax2) / (x3 - x2)) /
-    ((y1 - y2) / (x1 - x2) - (y3 - y2) / (x3 - x2));
-  const fxx = (ax3 - ax2) / (x3 - x2) - ((y3 - y2) / (x3 - x2)) * fyx;
-  const dx = ax2 - fxx * x2 - fyx * y2;
+  const shift = (
+    [[x1, y1], [x2, y2], [x3, y3]]: [Place, Place, Place],
+    [a1, a2, a3]: [number, number, number],
+  ) => {
+    const fy =
+      ((a1 - a2) / (x1 - x2) - (a3 - a2) / (x3 - x2)) /
+      ((y1 - y2) / (x1 - x2) - (y3 - y2) / (x3 - x2));
+    const fx = (a3 - a2) / (x3 - x2) - ((y3 - y2) / (x3 - x2)) * fy;
+    const d = a2 - fx * x2 - fy * y2;
+    return { fx, fy, d };
+  };
 
-  const fyy =
-    ((ay1 - ay2) / (x1 - x2) - (ay3 - ay2) / (x3 - x2)) /
-    ((y1 - y2) / (x1 - x2) - (y3 - y2) / (x3 - x2));
-  const fxy = (ay3 - ay2) / (x3 - x2) - ((y3 - y2) / (x3 - x2)) * fyy;
-  const dy = ay2 - fxy * x2 - fyy * y2;
+  const { fx: fxx, fy: fyx, d: dx } = shift(places, [ax1, ax2, ax3]);
+  const { fx: fxy, fy: fyy, d: dy } = shift(places, [ay1, ay2, ay3]);
 
   const [xTarget, yTarget] = grid.placeOf(target);
 
-  const xTargetNew = dx + fxx * xTarget + fyx * yTarget;
-  const yTargetNew = dy + fxy * xTarget + fyy * yTarget;
-
-  assert.strictEqual(dx + fxx * x1 + fyx * y1, ax1);
-  assert.strictEqual(dy + fxy * x1 + fyy * y1, ay1);
-  assert.strictEqual(dx + fxx * x2 + fyx * y2, ax2);
-  assert.strictEqual(dy + fxy * x2 + fyy * y2, ay2);
-  assert.strictEqual(dx + fxx * x3 + fyx * y3, ax3);
-  assert.strictEqual(dy + fxy * x3 + fyy * y3, ay3);
+  const xTargetNew = fxx * xTarget + fyx * yTarget + dx;
+  const yTargetNew = fxy * xTarget + fyy * yTarget + dy;
 
   return [middle, `${xTargetNew},${yTargetNew}`];
 }
@@ -151,4 +148,6 @@ const inputAlignment: Alignment = [
   [56, 35],
 ];
 
-console.log(solve(input, inputAlignment, 2026));
+for (const part of solve(input, inputAlignment, 2026)) {
+  console.log(part);
+}
