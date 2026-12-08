@@ -14,18 +14,16 @@ const length = parseInt(lengthString, 10);
 const extra = 100000000000000;
 
 const at = (index: number): string => {
-  let i = index;
-
-  while (i >= seed.length) {
-    const offset = i - seed.length;
+  while (index >= seed.length) {
+    const offset = index - seed.length;
     const copyLength = Math.ceil((Math.sqrt(8 * (offset + 1) + 1) - 1) / 2);
     const baseOffset = (copyLength * (copyLength - 1)) / 2;
     const indexInCopy = offset - baseOffset;
     const copyEnd = 2 * copyLength - 2;
-    i = copyEnd - indexInCopy;
+    index = copyEnd - indexInCopy;
   }
 
-  return seed[i];
+  return seed[index];
 };
 
 const atAll = (from: number, to: number): string => {
