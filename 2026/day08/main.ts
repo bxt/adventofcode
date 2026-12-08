@@ -1,5 +1,4 @@
 import { readFile } from "node:fs/promises";
-import assert from "node:assert/strict";
 
 const input: string = (await readFile("input.txt", "utf8")).trim();
 
@@ -11,7 +10,6 @@ if (!match) throw new Error("Unparsable input");
 const [_, seed, startString, lengthString] = match;
 const start = parseInt(startString, 10);
 const length = parseInt(lengthString, 10);
-const extra = 100000000000000;
 
 const at = (index: number): string => {
   while (index >= seed.length) {
@@ -34,10 +32,6 @@ const atAll = (from: number, to: number): string => {
   return result;
 };
 
-let part1 = atAll(start - 1, start + length - 1);
-
-console.log(part1);
-
-let part2 = atAll(extra + start - 1, extra + start + length - 1);
-
-console.log(part2);
+for (const extra of [0, 100000000000000]) {
+  console.log(atAll(extra + start - 1, extra + start + length - 1));
+}
