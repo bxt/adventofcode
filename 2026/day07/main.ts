@@ -212,6 +212,30 @@ function solve(positionsString: string): Record<string, [number, number]> {
 
   console.log(JSON.stringify({ positionMap, hints }, null, 2));
 
+  console.log("#########");
+
+  for (const known of Object.keys(positionMap)) {
+    console.log(`POS -> ${known};`);
+  }
+
+  for (let i = 0; i < hints.length; i++) {
+    const hint = hints[i];
+    if (hint.type === "absolute") {
+      throw new Error("should be filtered out?");
+    } else if (hint.type === "relative") {
+      console.log(`${hint.id} -> ${hint.from};`);
+    } else if (hint.type === "between") {
+      console.log(`${hint.id} -> hint${i};`);
+      console.log(`${hint.a} -> hint${i};`);
+      console.log(`${hint.b} -> hint${i};`);
+    } else {
+      const unknownHint: never = hint;
+      throw new Error(`Unknown hint: ${JSON.stringify(unknownHint)}`);
+    }
+  }
+
+  console.log("#########");
+
   return positionMap;
 }
 
