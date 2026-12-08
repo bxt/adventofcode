@@ -26,9 +26,27 @@ for (let i = 0; extended.length < start + length; i++) {
   // console.log({ extended });
 }
 
-const at = (i: number): string => {
-  return extended[i];
+const at = (index: number): string => {
+  let i = index;
+
+  while (i >= seed.length) {
+    const offset = i - seed.length;
+    const l = Math.ceil((Math.sqrt(8 * (offset + 1) + 1) - 1) / 2);
+    const reference = (l * (l - 1)) / 2;
+    const k = offset - reference;
+    const iNew = 2 * l - 2 - k;
+    // console.log({ i, offset, l, reference, k, iNew });
+    i = iNew;
+  }
+  return seed[i];
+  console.log(`${seed[i]} vs ${extended[index]}`);
+  return extended[index];
 };
+
+// for (let i = 7; i <= 18; i++) {
+//   console.log(`### i=${i}`);
+//   at(i);
+// }
 
 const atAll = (from: number, to: number): string => {
   let result = "";
@@ -47,3 +65,7 @@ let part1 = atAll(start - 1, start + length - 1);
 assert.strictEqual(part1, extended.substring(start - 1, start + length - 1));
 
 console.log(part1);
+
+let part2 = atAll(extra + start - 1, extra + start + length - 1);
+
+console.log(part2);
