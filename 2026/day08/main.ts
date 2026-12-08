@@ -11,6 +11,7 @@ if (!match) throw new Error("Unparsable input");
 const [_, seed, startString, lengthString] = match;
 const start = parseInt(startString, 10);
 const length = parseInt(lengthString, 10);
+const extra = 100000000000000;
 
 // console.log({ seed, start, length });
 
@@ -25,4 +26,24 @@ for (let i = 0; extended.length < start + length; i++) {
   // console.log({ extended });
 }
 
-console.log(extended.substring(start - 1, start + length - 1));
+const at = (i: number): string => {
+  return extended[i];
+};
+
+const atAll = (from: number, to: number): string => {
+  let result = "";
+  for (let i = from; i < to; i++) {
+    result += at(i);
+  }
+  return result;
+};
+
+for (let i = 0; extended.length < start + length; i++) {
+  assert.strictEqual(at(i), extended[i]);
+}
+
+let part1 = atAll(start - 1, start + length - 1);
+
+assert.strictEqual(part1, extended.substring(start - 1, start + length - 1));
+
+console.log(part1);
