@@ -7,16 +7,21 @@ function fail(message?: string): never {
 
 const input: string = (await readFile("input.txt", "utf8")).trim();
 
-function parse(hintsString: string) {
+type Hint =
+  | { type: "absolute"; id: string; x: number; y: number }
+  | { type: "relative"; id: string; x: number; y: number; from: string }
+  | { type: "between"; id: string; a: string; b: string };
+
+function parse(hintsString: string): Hint[] {
   const lines = hintsString.trim().split("\n");
-  const hints = lines.flatMap((line) => {
+  const hints = lines.flatMap((line): Hint => {
     {
       const absoluteMatch = line.match(/([A-Z]+) is at ([-+]?\d+),([-+]?\d+)/);
       if (absoluteMatch) {
         const [_, id, xString, yString] = absoluteMatch;
         const x = parseInt(xString, 10);
         const y = parseInt(yString, 10);
-        return { type: "absolute", id, x, y } as const;
+        return { type: "absolute", id, x, y };
       }
     }
     {
@@ -27,7 +32,7 @@ function parse(hintsString: string) {
         const [_, id, xString, yString, from] = relativeMatch;
         const x = parseInt(xString, 10);
         const y = parseInt(yString, 10);
-        return { type: "relative", id, x, y, from } as const;
+        return { type: "relative", id, x, y, from };
       }
     }
     {
@@ -36,7 +41,7 @@ function parse(hintsString: string) {
       );
       if (betweenMatch) {
         const [_, id, a, b] = betweenMatch;
-        return { type: "between", id, a, b } as const;
+        return { type: "between", id, a, b };
       }
     }
     throw new Error(`Line parse failed for ${JSON.stringify(line)}`);
@@ -44,8 +49,68 @@ function parse(hintsString: string) {
   return hints;
 }
 
+/*
+ * More ideas for solving:
+ * - Alias same positions, too
+ * - Transitive relatives that add up to 0,0 are an alias
+ * - "B is between A and C" and "C is between B and D" is a chain A-B-C-D where we can gather B and C when A and D are known
+ * - ... and works with even longer chains as well.
+ */
+
+function applyAliases(hints: Hint[]): void {
+  let applyAlias: undefined | [string, string] = undefined;
+  aliasing: while (true) {
+    if (applyAlias) {
+      const [old, now] = applyAlias;
+
+      for (const hint of hints) {
+        if (hint.id === old) hint.id = now;
+        if (hint.type === "absolute") {
+          // cool, just id
+        } else if (hint.type === "relative") {
+          if (hint.from === old) hint.from = now;
+        } else if (hint.type === "between") {
+          if (hint.a === old) hint.a = now;
+          if (hint.b === old) hint.b = now;
+        } else {
+          const unknownHint: never = hint;
+          throw new Error(`Unknown hint: ${JSON.stringify(unknownHint)}`);
+        }
+      }
+    }
+    const potentialAliasHints: Record<string, string> = {};
+
+    for (let i = 0; i < hints.length; i++) {
+      const hint = hints[i];
+      if (hint.type !== "between") continue;
+
+      const bAlias = potentialAliasHints[`${hint.id}-${hint.a}`];
+      if (bAlias) {
+        // console.log(`${hint.b} is ${bAlias}`);
+        applyAlias = [hint.b, bAlias];
+        hints.splice(i, 1);
+        continue aliasing;
+      }
+      const aAlias = potentialAliasHints[`${hint.id}-${hint.b}`];
+      if (aAlias) {
+        // console.log(`${hint.a} is ${aAlias}`);
+        applyAlias = [hint.a, aAlias];
+        hints.splice(i, 1);
+        continue aliasing;
+      }
+      potentialAliasHints[`${hint.id}-${hint.b}`] = hint.a;
+      potentialAliasHints[`${hint.id}-${hint.a}`] = hint.b;
+    }
+    break;
+  }
+}
+
 function solve(positionsString: string): Record<string, [number, number]> {
   let hints = parse(positionsString);
+
+  // console.log({ initialHintsLength: hints.length });
+
+  applyAliases(hints);
 
   const positionMap: Record<string, [number, number]> = {};
 
@@ -54,6 +119,7 @@ function solve(positionsString: string): Record<string, [number, number]> {
 
   while (hints.length !== previousHintLength) {
     previousHintLength = hints.length;
+    // console.log({ previousHintLength });
     hints = hints.filter((hint): boolean => {
       if (hint.type === "absolute") {
         positionMap[hint.id] = [hint.x, hint.y];
@@ -115,6 +181,8 @@ function solve(positionsString: string): Record<string, [number, number]> {
     });
   }
 
+  // console.log(JSON.stringify({ positionMap, hints }, null, 2));
+
   return positionMap;
 }
 
@@ -126,3 +194,4 @@ assert.deepStrictEqual(solve(exampleInput)["SHOVEL"], [10185, 13797]);
 const positionMapOfInpout = solve(input);
 
 console.log(positionMapOfInpout["SHOVEL"].join());
+console.log(positionMapOfInpout["X"]?.join());
